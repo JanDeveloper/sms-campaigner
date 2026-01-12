@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Admin Access</title>
+</head>
+<body>
+    <h1>Debug Admin Access</h1>
+    <p>Testing different ways to access admin:</p>
+    
+    <ul>
+        <li><a href="http://127.0.0.1:8001/admin" target="_blank">Direct Link 1</a></li>
+        <li><a href="http://localhost:8001/admin" target="_blank">Direct Link 2</a></li>
+        <li><a href="/admin" target="_blank">Relative Link</a></li>
+    </ul>
+    
+    <h2>Manual Test</h2>
+    <form action="http://127.0.0.1:8001/admin/login" method="POST" target="_blank">
+        <input type="hidden" name="email" value="admin@example.com">
+        <input type="hidden" name="password" value="password123">
+        <input type="hidden" name="_token" value="">
+        <button type="submit">Test Login</button>
+    </form>
+    
+    <script>
+        // Get CSRF token
+        fetch('http://127.0.0.1:8001/admin/login')
+            .then(response => response.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const token = doc.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                if (token) {
+                    document.querySelector('input[name="_token"]').value = token;
+                }
+            });
+    </script>
+</body>
+</html>
